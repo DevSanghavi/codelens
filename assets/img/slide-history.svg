@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-label="JSON data next to a list of saved sessions">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F0C29"/>
+      <stop offset="1" stop-color="#302B63"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="500" fill="url(#bg)"/>
+  <circle cx="1060" cy="420" r="180" fill="#8B5CF6" opacity=".25"/>
+  <circle cx="140" cy="70" r="170" fill="#F472B6" opacity=".18"/>
+
+  <!-- JSON panel -->
+  <rect x="60" y="50" width="520" height="300" rx="18" fill="#0F0C29" stroke="#ffffff" stroke-opacity=".25"/>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="24" fill="#EDEBFF">
+    <text x="92" y="96">{</text>
+    <text x="92" y="134">  <tspan fill="#F472B6">"id"</tspan>: <tspan fill="#FFE66D">7</tspan>,</text>
+    <text x="92" y="172">  <tspan fill="#F472B6">"rule"</tspan>: <tspan fill="#3DDC97">"eqeqeq"</tspan>,</text>
+    <text x="92" y="210">  <tspan fill="#F472B6">"severity"</tspan>: <tspan fill="#3DDC97">"error"</tspan>,</text>
+    <text x="92" y="248">  <tspan fill="#F472B6">"fixed"</tspan>: <tspan fill="#FF6B35">true</tspan></text>
+    <text x="92" y="286">}</text>
+  </g>
+
+  <!-- saved sessions -->
+  <g font-family="Inter, Arial, sans-serif" fill="#EDEBFF">
+    <rect x="640" y="50" width="500" height="84" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="672" y="88" font-size="24" font-weight="600">Session 12 · 3 bugs found</text>
+    <text x="672" y="116" font-size="18" fill="#A9A5D1">Saved just now</text>
+
+    <rect x="640" y="154" width="500" height="84" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="672" y="192" font-size="24" font-weight="600">Session 11 · all clear ✓</text>
+    <text x="672" y="220" font-size="18" fill="#A9A5D1">Saved yesterday</text>
+
+    <rect x="640" y="258" width="500" height="84" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="672" y="296" font-size="24" font-weight="600">Session 10 · JSX → HTML</text>
+    <text x="672" y="324" font-size="18" fill="#A9A5D1">Exported as .json</text>
+  </g>
+</svg>

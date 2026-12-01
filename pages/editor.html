@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Editor | CodeLens</title>
+        <meta
+            name="description"
+            content="Paste or upload your code and let CodeLens find the bugs. Checks JavaScript, React JSX, HTML and JSON in your browser."
+        />
+        <meta name="theme-color" content="#0F0C29" />
+
+        <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+
+        <!-- Google Fonts (free) -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Bootstrap 5 (CDN) then our theme -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/assets/css/style.css" />
+
+        <!-- apply saved theme before the page paints (prevents a flash) -->
+        <script>
+            try {
+                var saved = localStorage.getItem("codelens-theme");
+                if (saved)
+                    document.documentElement.setAttribute(
+                        "data-bs-theme",
+                        saved,
+                    );
+            } catch (e) {}
+        </script>
+        <!-- embedded mode: the Help page shows this editor inside an iframe -->
+        <script>
+            if (/[?&]embed=1(&|$)/.test(location.search)) {
+                document.documentElement.classList.add("is-embedded");
+            }
+        </script>
+    </head>
+
+    <body>
+        <!-- ============ SHARED NAVBAR ============ -->
+        <header>
+            <nav
+                class="navbar navbar-expand-lg cl-navbar"
+                aria-label="Main navigation"
+            >
+                <div class="container">
+                    <a class="cl-brand navbar-brand" href="/index.html">
+                        <img src="/assets/img/logo.svg" alt="CodeLens logo" />
+                        <span>Code<span class="lens">Lens</span></span>
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNav"
+                        aria-controls="mainNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation"
+                    >
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul
+                            class="navbar-nav ms-auto align-items-lg-center gap-lg-1"
+                        >
+                            <li class="nav-item">
+                                <a class="nav-link" href="/index.html">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link active"
+                                    aria-current="page"
+                                    href="/pages/editor.html"
+                                    >Editor</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages/history.html"
+                                    >History</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages/rules.html"
+                                    >Rules</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages/help.html"
+                                    >Help</a
+                                >
+                            </li>
+                            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                                <button
+                                    id="themeToggle"
+                                    class="theme-toggle"
+                                    type="button"
+                                    aria-label="Switch light or dark theme"
+                                >
+                                    <span class="icon-sun">☀️</span
+                                    ><span class="icon-moon">🌙</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- ============ PAGE CONTENT ============ -->
+        <main id="editorApp" class="container pt-4 pb-5">
+            <header class="mb-4">
+                <span class="eyebrow">Bug Finder · Editor</span>
+                <h1 class="section-title mb-2">Check your code</h1>
+                <p class="cl-muted mb-0">
+                    Paste, type or upload code. CodeLens marks the problems on
+                    the paper, just like a teacher's red pen.
+                </p>
+            </header>
+
+            <form id="checkForm" novalidate>
+                <!-- toolbar: a Bootstrap inline form -->
+                <section
+                    class="glass toolbar p-3 mb-3"
+                    aria-label="Editor tools"
+                >
+                    <div class="row g-2 align-items-center">
+                        <div class="col-6 col-md-auto">
+                            <label for="langSelect" class="visually-hidden"
+                                >Language</label
+                            >
+                            <select
+                                id="langSelect"
+                                class="form-select form-select-sm"
+                            >
+                                <option value="auto">
+                                    Auto-detect language
+                                </option>
+                                <option value="js">JavaScript</option>
+                                <option value="jsx">React JSX</option>
+                                <option value="html">HTML</option>
+                                <option value="json">JSON</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-auto">
+                            <label for="sampleSelect" class="visually-hidden"
+                                >Load a sample</label
+                            >
+                            <select
+                                id="sampleSelect"
+                                class="form-select form-select-sm"
+                            >
+                                <option value="">Load a sample…</option>
+                                <option value="js">Buggy JavaScript</option>
+                                <option value="jsx">Buggy React (JSX)</option>
+                                <option value="html">Buggy HTML page</option>
+                                <option value="json">Buggy JSON</option>
+                                <option value="clean">Clean code</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <input
+                                type="file"
+                                id="fileInput"
+                                class="visually-hidden"
+                                accept=".js,.jsx,.html,.htm,.json,.txt"
+                            />
+                            <label
+                                for="fileInput"
+                                class="btn btn-ghost btn-sm mb-0"
+                                >⬆ Upload</label
+                            >
+                        </div>
+                        <div class="col-auto">
+                            <button
+                                type="button"
+                                id="copyBtn"
+                                class="btn btn-ghost btn-sm"
+                            >
+                                Copy
+                            </button>
+                        </div>
+                        <div class="col-auto">
+                            <button
+                                type="button"
+                                id="clearBtn"
+                                class="btn btn-ghost btn-sm"
+                            >
+                                Clear
+                            </button>
+                        </div>
+
+                        <div class="col-auto">
+                            <button
+                                type="button"
+                                id="saveBtn"
+                                class="btn btn-ghost btn-sm"
+                                title="Save to History (Ctrl + S)"
+                            >
+                                Save
+                            </button>
+                        </div>
+
+                        <div class="col-auto ms-md-auto">
+                            <div class="form-check form-switch mb-0">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="autoCheck"
+                                    checked
+                                />
+                                <label class="form-check-label" for="autoCheck"
+                                    >Check as I type</label
+                                >
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <button
+                                type="submit"
+                                id="checkBtn"
+                                class="btn btn-lens btn-sm"
+                                disabled
+                            >
+                                Check code
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="row g-4">
+                    <!-- ===== LEFT: the paper editor ===== -->
+                    <div class="col-lg-7">
+                        <div class="code-paper" id="codePaper">
+                            <div class="code-gutter" aria-hidden="true">
+                                <div class="gutter-inner" id="gutterInner">
+                                    <div
+                                        class="gutter-marks"
+                                        id="gutterMarks"
+                                    ></div>
+                                    <pre class="gutter-nums" id="gutterNums">
+1</pre
+                                    >
+                                </div>
+                            </div>
+                            <div class="code-stage">
+                                <div class="code-backdrop" aria-hidden="true">
+                                    <div
+                                        class="backdrop-inner"
+                                        id="backdropInner"
+                                    >
+                                        <div
+                                            class="cur-line"
+                                            id="curLine"
+                                        ></div>
+                                        <div id="lineMarks"></div>
+                                    </div>
+                                </div>
+                                <label for="codeInput" class="visually-hidden"
+                                    >Code editor</label
+                                >
+                                <textarea
+                                    id="codeInput"
+                                    name="code"
+                                    class="code-input"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                    autocapitalize="off"
+                                    wrap="off"
+                                    placeholder="Paste or type your code here…"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <p
+                            id="codeError"
+                            class="field-error"
+                            role="alert"
+                            style="display: none"
+                        ></p>
+
+                        <div class="editor-status">
+                            <span id="statusPos">Ln 1, Col 1</span>
+                            <span id="statusStats">1 line · 0 characters</span>
+                            <span id="statusLang">Language: auto</span>
+                        </div>
+                        <p class="editor-hint">
+                            Tip: <kbd>Ctrl</kbd> + <kbd>Enter</kbd> checks the
+                            code · <kbd>Tab</kbd> indents · <kbd>Esc</kbd> then
+                            <kbd>Tab</kbd> leaves the editor
+                        </p>
+                    </div>
+
+                    <!-- ===== RIGHT: tabs ===== -->
+                    <div class="col-lg-5">
+                        <section
+                            class="glass results-card"
+                            aria-label="Results"
+                        >
+                            <ul class="cl-tabs" role="tablist">
+                                <li role="presentation">
+                                    <button
+                                        type="button"
+                                        class="cl-tab"
+                                        id="tab-convert"
+                                        role="tab"
+                                        aria-selected="false"
+                                        aria-controls="panel-convert"
+                                        data-target="#panel-convert"
+                                        tabindex="-1"
+                                    >
+                                        Converter
+                                    </button>
+                                </li>
+
+                                <li role="presentation">
+                                    <button
+                                        type="button"
+                                        class="cl-tab active"
+                                        id="tab-bugs"
+                                        role="tab"
+                                        aria-selected="true"
+                                        aria-controls="panel-bugs"
+                                        data-target="#panel-bugs"
+                                    >
+                                        Bug Finder
+                                        <span class="tab-count" id="tabCount"
+                                            >0</span
+                                        >
+                                    </button>
+                                </li>
+                                <li role="presentation">
+                                    <button
+                                        type="button"
+                                        class="cl-tab"
+                                        id="tab-rules"
+                                        role="tab"
+                                        aria-selected="false"
+                                        aria-controls="panel-rules"
+                                        data-target="#panel-rules"
+                                        tabindex="-1"
+                                    >
+                                        Rule Book
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- TAB 1: results -->
+                            <div
+                                class="tab-panel is-current"
+                                id="panel-bugs"
+                                role="tabpanel"
+                                aria-labelledby="tab-bugs"
+                            >
+                                <div
+                                    id="summary"
+                                    class="summary"
+                                    style="display: none"
+                                >
+                                    <div
+                                        class="score-ring"
+                                        role="img"
+                                        aria-label="Code health score"
+                                    >
+                                        <svg
+                                            viewBox="0 0 80 80"
+                                            width="84"
+                                            height="84"
+                                            aria-hidden="true"
+                                        >
+                                            <circle
+                                                class="ring-bg"
+                                                cx="40"
+                                                cy="40"
+                                                r="34"
+                                                fill="none"
+                                                stroke-width="7"
+                                            />
+                                            <circle
+                                                class="ring-fg"
+                                                id="ringFg"
+                                                cx="40"
+                                                cy="40"
+                                                r="34"
+                                                fill="none"
+                                                stroke-width="7"
+                                            />
+                                        </svg>
+                                        <span class="score-num" id="scoreNum"
+                                            >0</span
+                                        >
+                                    </div>
+                                    <div class="summary-text">
+                                        <div class="summary-top">
+                                            <strong id="scoreLabel"
+                                                >Health score</strong
+                                            >
+                                            <span
+                                                class="chip chip-sm"
+                                                id="langBadge"
+                                                >JavaScript</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="summary-meta"
+                                            id="metaLine"
+                                        ></div>
+                                        <div
+                                            class="sev-filters"
+                                            role="group"
+                                            aria-label="Filter by severity"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="sev-chip sev-chip-error"
+                                                data-sev="error"
+                                                aria-pressed="true"
+                                            >
+                                                <b id="cntError">0</b> errors
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="sev-chip sev-chip-warn"
+                                                data-sev="warn"
+                                                aria-pressed="true"
+                                            >
+                                                <b id="cntWarn">0</b> warnings
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="sev-chip sev-chip-info"
+                                                data-sev="info"
+                                                aria-pressed="true"
+                                            >
+                                                <b id="cntInfo">0</b> tips
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p
+                                    id="staleBar"
+                                    class="stale-bar"
+                                    style="display: none"
+                                >
+                                    Code changed. Press <b>Check code</b> to
+                                    refresh these results.
+                                </p>
+
+                                <div id="emptyState" class="empty-state">
+                                    <img
+                                        src="/assets/img/icon-bug.svg"
+                                        alt=""
+                                        width="56"
+                                        height="56"
+                                    />
+                                    <h2>No results yet</h2>
+                                    <p>
+                                        Paste some code on the left, then press
+                                        <b>Check code</b>.
+                                    </p>
+                                </div>
+
+                                <div
+                                    id="allClear"
+                                    class="all-clear"
+                                    style="display: none"
+                                >
+                                    <span class="sev sev-ok">all clear</span>
+                                    <h2>No problems found</h2>
+                                    <p>Nothing to fix here. Nice work!</p>
+                                </div>
+
+                                <ul
+                                    id="issueList"
+                                    class="issue-list"
+                                    aria-live="polite"
+                                ></ul>
+                            </div>
+
+                            <!-- TAB 2: converter -->
+                            <div
+                                class="tab-panel"
+                                id="panel-convert"
+                                role="tabpanel"
+                                aria-labelledby="tab-convert"
+                                style="display: none"
+                            >
+                                <div class="convert-tools">
+                                    <label
+                                        for="convMode"
+                                        class="visually-hidden"
+                                        >Conversion</label
+                                    >
+                                    <select
+                                        id="convMode"
+                                        class="form-select form-select-sm"
+                                    ></select>
+                                    <label
+                                        for="convIndent"
+                                        class="visually-hidden"
+                                        >Indent size</label
+                                    >
+                                    <select
+                                        id="convIndent"
+                                        class="form-select form-select-sm"
+                                    >
+                                        <option value="2">2 spaces</option>
+                                        <option value="4">4 spaces</option>
+                                    </select>
+                                </div>
+
+                                <div class="convert-opts">
+                                    <div
+                                        class="form-check form-switch mb-0"
+                                        id="convWrapBox"
+                                    >
+                                        <input
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                            id="convWrap"
+                                            checked
+                                        />
+                                        <label
+                                            class="form-check-label"
+                                            for="convWrap"
+                                            >Wrap in a component</label
+                                        >
+                                    </div>
+                                    <div class="convert-buttons">
+                                        <button
+                                            type="button"
+                                            id="convExample"
+                                            class="btn btn-ghost btn-sm"
+                                        >
+                                            Load an example
+                                        </button>
+                                        <button
+                                            type="button"
+                                            id="convRun"
+                                            class="btn btn-lens btn-sm"
+                                        >
+                                            Convert
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="convEmpty" class="empty-state">
+                                    <img
+                                        src="/assets/img/icon-convert.svg"
+                                        alt=""
+                                        width="56"
+                                        height="56"
+                                    />
+                                    <h2>Nothing converted yet</h2>
+                                    <p>
+                                        Pick a conversion, then press
+                                        <b>Convert</b>. The code in the editor
+                                        is the input.
+                                    </p>
+                                </div>
+
+                                <div
+                                    id="convError"
+                                    class="conv-error"
+                                    role="alert"
+                                    style="display: none"
+                                >
+                                    <span class="sev sev-error">error</span>
+                                    <p id="convErrorText"></p>
+                                    <button
+                                        type="button"
+                                        id="convErrorGo"
+                                        class="issue-go-link"
+                                    >
+                                        Go to line
+                                    </button>
+                                </div>
+
+                                <div id="convResult" style="display: none">
+                                    <div class="conv-head">
+                                        <div>
+                                            <span
+                                                class="chip chip-sm"
+                                                id="convBadge"
+                                            ></span>
+                                            <span
+                                                class="summary-meta"
+                                                id="convMeta"
+                                            ></span>
+                                        </div>
+                                        <div class="conv-actions">
+                                            <button
+                                                type="button"
+                                                id="convCopy"
+                                                class="btn btn-ghost btn-sm"
+                                            >
+                                                Copy
+                                            </button>
+                                            <button
+                                                type="button"
+                                                id="convDownload"
+                                                class="btn btn-ghost btn-sm"
+                                            >
+                                                Download
+                                            </button>
+                                            <button
+                                                type="button"
+                                                id="convUse"
+                                                class="btn btn-ghost btn-sm"
+                                            >
+                                                Use as input
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <pre
+                                        class="conv-out"
+                                        id="convOut"
+                                        tabindex="0"
+                                        aria-label="Converted code"
+                                    ></pre>
+                                    <details
+                                        id="convWarnBox"
+                                        class="conv-warnings"
+                                    >
+                                        <summary id="convWarnCount">
+                                            Notes
+                                        </summary>
+                                        <ul id="convWarnList"></ul>
+                                    </details>
+                                </div>
+                            </div>
+
+                            <!-- TAB 3: rule book -->
+
+                            <div
+                                class="tab-panel"
+                                id="panel-rules"
+                                role="tabpanel"
+                                aria-labelledby="tab-rules"
+                                style="display: none"
+                            >
+                                <div class="rule-tools">
+                                    <label
+                                        for="ruleSearch"
+                                        class="visually-hidden"
+                                        >Search rules</label
+                                    >
+                                    <input
+                                        type="search"
+                                        id="ruleSearch"
+                                        class="form-control form-control-sm"
+                                        placeholder="Search rules…"
+                                        autocomplete="off"
+                                    />
+                                    <label
+                                        for="ruleLang"
+                                        class="visually-hidden"
+                                        >Filter by language</label
+                                    >
+                                    <select
+                                        id="ruleLang"
+                                        class="form-select form-select-sm"
+                                    >
+                                        <option value="all">
+                                            All languages
+                                        </option>
+                                        <option value="js">JavaScript</option>
+                                        <option value="jsx">React JSX</option>
+                                        <option value="html">HTML</option>
+                                        <option value="json">JSON</option>
+                                    </select>
+                                </div>
+                                <p class="rule-count" id="ruleCount">
+                                    Loading rules…
+                                </p>
+                                <div id="ruleList"></div>
+                                <p
+                                    id="ruleEmpty"
+                                    class="empty-state"
+                                    style="display: none"
+                                >
+                                    No rules match your search.
+                                </p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </form>
+        </main>
+
+        <div id="toastZone" class="toast-zone" aria-live="polite"></div>
+
+        <!-- ============ SHARED FOOTER ============ -->
+        <footer class="cl-footer">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <a class="cl-brand" href="/index.html">
+                            <img src="/assets/img/logo.svg" alt="" />
+                            <span>Code<span class="lens">Lens</span></span>
+                        </a>
+                        <p class="mt-3 mb-0 cl-muted">
+                            Find bugs, edit code and convert formats, free and
+                            right in your browser.
+                        </p>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h6>Explore</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><a href="/pages/editor.html">Editor</a></li>
+                            <li><a href="/pages/history.html">History</a></li>
+                            <li><a href="/pages/rules.html">Rules</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <h6>Project</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li>
+                                <a href="/pages/help.html"
+                                    >Help &amp; Feedback</a
+                                >
+                            </li>
+                            <li class="cl-muted">
+                                Web Techniques · 2417MJCT101
+                            </li>
+                            <li class="cl-muted">F.Y.M.Sc. (IT)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-note text-center">
+                    © 2026 CodeLens · Runs 100% in your browser · No data leaves
+                    your device
+                </div>
+            </div>
+        </footer>
+
+        <!-- ============ SCRIPTS ============ -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/assets/js/jquery-4.0.0.min.js"></script>
+        <script src="/assets/js/bugfinder.js"></script>
+        <script src="/assets/js/converter.js"></script>
+        <script src="/assets/js/storage.js"></script>
+        <script src="/assets/js/ui.js"></script>
+    </body>
+</html>

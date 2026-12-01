@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>History | CodeLens</title>
+        <meta
+            name="description"
+            content="Your saved CodeLens sessions. Search, rename, export and import them. Everything stays in your browser."
+        />
+        <meta name="theme-color" content="#0F0C29" />
+
+        <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+
+        <!-- Google Fonts (free) -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Bootstrap 5 (CDN) then our theme -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/assets/css/style.css" />
+
+        <!-- apply saved theme before the page paints (prevents a flash) -->
+        <script>
+            try {
+                var saved = localStorage.getItem("codelens-theme");
+                if (saved)
+                    document.documentElement.setAttribute(
+                        "data-bs-theme",
+                        saved,
+                    );
+            } catch (e) {}
+        </script>
+    </head>
+
+    <body>
+        <!-- ============ SHARED NAVBAR ============ -->
+        <header>
+            <nav
+                class="navbar navbar-expand-lg cl-navbar"
+                aria-label="Main navigation"
+            >
+                <div class="container">
+                    <a class="cl-brand navbar-brand" href="/index.html">
+                        <img src="/assets/img/logo.svg" alt="CodeLens logo" />
+                        <span>Code<span class="lens">Lens</span></span>
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNav"
+                        aria-controls="mainNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation"
+                    >
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul
+                            class="navbar-nav ms-auto align-items-lg-center gap-lg-1"
+                        >
+                            <li class="nav-item">
+                                <a class="nav-link" href="/index.html">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages/editor.html"
+                                    >Editor</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a
+                                    class="nav-link active"
+                                    aria-current="page"
+                                    href="/pages/history.html"
+                                    >History</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages/rules.html"
+                                    >Rules</a
+                                >
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages/help.html"
+                                    >Help</a
+                                >
+                            </li>
+                            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                                <button
+                                    id="themeToggle"
+                                    class="theme-toggle"
+                                    type="button"
+                                    aria-label="Switch light or dark theme"
+                                >
+                                    <span class="icon-sun">☀️</span
+                                    ><span class="icon-moon">🌙</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- ============ PAGE CONTENT ============ -->
+        <main id="historyApp" class="container pt-4 pb-5">
+            <header
+                class="mb-4 d-flex flex-wrap align-items-end justify-content-between gap-3"
+            >
+                <div>
+                    <span class="eyebrow">History</span>
+                    <h1 class="section-title mb-2">Your saved sessions</h1>
+                    <p class="cl-muted mb-0">
+                        Sessions are saved in <mark>this browser only</mark>.
+                        Export a file to back them up or move them to another
+                        device.
+                    </p>
+                </div>
+                <a class="btn btn-lens" href="/pages/editor.html"
+                    >Open the editor</a
+                >
+            </header>
+
+            <!-- ===== summary numbers ===== -->
+            <section class="glass" aria-label="Summary">
+                <div class="row g-0">
+                    <div class="col-6 col-md-3">
+                        <div class="stat">
+                            <div class="stat-num" id="statSessions">0</div>
+                            <div class="stat-label">Saved sessions</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat">
+                            <div class="stat-num" id="statAvg">—</div>
+                            <div class="stat-label">Average health score</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat">
+                            <div class="stat-num" id="statStarred">0</div>
+                            <div class="stat-label">Starred</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat">
+                            <div class="stat-num" id="statUsage">0 KB</div>
+                            <div class="stat-label">Browser storage used</div>
+                            <div
+                                class="usage-bar"
+                                role="img"
+                                aria-label="Storage used"
+                            >
+                                <span id="usageFill"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== filters (a Bootstrap form) ===== -->
+            <section
+                class="glass toolbar p-3 my-3"
+                aria-label="Find and manage sessions"
+            >
+                <form
+                    id="filterForm"
+                    class="row g-2 align-items-center"
+                    role="search"
+                    novalidate
+                >
+                    <div class="col-12 col-md">
+                        <label for="searchInput" class="visually-hidden"
+                            >Search sessions</label
+                        >
+                        <input
+                            type="search"
+                            id="searchInput"
+                            class="form-control form-control-sm"
+                            placeholder="Search names and code…"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="col-6 col-md-auto">
+                        <label for="langFilter" class="visually-hidden"
+                            >Language</label
+                        >
+                        <select
+                            id="langFilter"
+                            class="form-select form-select-sm"
+                        >
+                            <option value="all">All languages</option>
+                            <option value="js">JavaScript</option>
+                            <option value="jsx">React JSX</option>
+                            <option value="html">HTML</option>
+                            <option value="json">JSON</option>
+                            <option value="pug">PUG</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-auto">
+                        <label for="kindFilter" class="visually-hidden"
+                            >Type</label
+                        >
+                        <select
+                            id="kindFilter"
+                            class="form-select form-select-sm"
+                        >
+                            <option value="all">All types</option>
+                            <option value="check">Bug checks</option>
+                            <option value="convert">Conversions</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-auto">
+                        <label for="sortSelect" class="visually-hidden"
+                            >Sort by</label
+                        >
+                        <select
+                            id="sortSelect"
+                            class="form-select form-select-sm"
+                        >
+                            <option value="new">Newest first</option>
+                            <option value="old">Oldest first</option>
+                            <option value="best">Best score</option>
+                            <option value="worst">Lowest score</option>
+                            <option value="title">Name A–Z</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-auto">
+                        <div class="form-check form-switch mb-0">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="starredOnly"
+                            />
+                            <label class="form-check-label" for="starredOnly"
+                                >Starred only</label
+                            >
+                        </div>
+                    </div>
+                </form>
+
+                <div
+                    class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3"
+                >
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            class="view-toggle"
+                            role="group"
+                            aria-label="Choose a layout"
+                        >
+                            <button
+                                type="button"
+                                id="viewCards"
+                                class="view-btn"
+                                aria-pressed="true"
+                            >
+                                Cards
+                            </button>
+                            <button
+                                type="button"
+                                id="viewTable"
+                                class="view-btn"
+                                aria-pressed="false"
+                            >
+                                Table
+                            </button>
+                        </div>
+                        <span class="rule-count p-0" id="resultCount"></span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input
+                            type="file"
+                            id="importInput"
+                            class="visually-hidden"
+                            accept=".json,application/json"
+                        />
+                        <label
+                            for="importInput"
+                            class="btn btn-ghost btn-sm mb-0"
+                            >⬆ Import</label
+                        >
+                        <button
+                            type="button"
+                            id="exportBtn"
+                            class="btn btn-ghost btn-sm"
+                        >
+                            ⬇ Export all
+                        </button>
+                        <button
+                            type="button"
+                            id="clearBtn"
+                            class="btn btn-ghost btn-sm btn-danger-soft"
+                        >
+                            Delete all
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== empty states ===== -->
+            <div
+                id="emptyHistory"
+                class="empty-state glass"
+                style="display: none"
+            >
+                <img
+                    src="/assets/img/icon-book.svg"
+                    alt=""
+                    width="56"
+                    height="56"
+                />
+                <h2>Nothing saved yet</h2>
+                <p class="mb-3">
+                    Open the editor, check some code and press <b>Save</b>. It
+                    will appear here.
+                </p>
+                <a class="btn btn-lens btn-sm" href="/pages/editor.html"
+                    >Open the editor</a
+                >
+                <p class="mt-3 mb-0 small">
+                    Already have an export file? Press <b>Import</b>, or drop
+                    the file anywhere on this page.
+                </p>
+            </div>
+            <div id="noMatches" class="empty-state glass" style="display: none">
+                <h2>No sessions match</h2>
+                <p class="mb-0">Try a different search or clear the filters.</p>
+            </div>
+
+            <!-- ===== layout 1: cards ===== -->
+            <div id="sessionCards" class="row g-4" aria-live="polite"></div>
+
+            <!-- ===== layout 2: table (Unit 1: caption, colgroup, thead, tbody, tfoot) ===== -->
+            <div
+                id="sessionTableWrap"
+                class="table-responsive"
+                style="display: none"
+            >
+                <table
+                    class="table table-paper session-table align-middle mb-0"
+                >
+                    <caption id="tableCaption">
+                        Saved sessions
+                    </caption>
+                    <colgroup>
+                        <col class="col-title" />
+                        <col class="col-type" />
+                        <col class="col-lang" />
+                        <col class="col-score" />
+                        <col class="col-find" />
+                        <col class="col-date" />
+                        <col class="col-act" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">Session</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Language</th>
+                            <th scope="col">Score</th>
+                            <th scope="col">Findings</th>
+                            <th scope="col">Saved</th>
+                            <th scope="col">
+                                <span class="visually-hidden">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionTableBody"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" id="footCount"></td>
+                            <td id="footAvg"></td>
+                            <td id="footFindings"></td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </main>
+
+        <!-- shown while a file is dragged over the page -->
+        <div
+            id="dropOverlay"
+            class="drop-overlay"
+            style="display: none"
+            aria-hidden="true"
+        >
+            <div class="drop-box">
+                <img
+                    src="/assets/img/icon-json.svg"
+                    alt=""
+                    width="64"
+                    height="64"
+                />
+                <h2>Drop to import</h2>
+                <p>Release a CodeLens <code>.json</code> file here.</p>
+            </div>
+        </div>
+
+        <div id="toastZone" class="toast-zone" aria-live="polite"></div>
+
+        <!-- ============ SHARED FOOTER ============ -->
+        <footer class="cl-footer">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <a class="cl-brand" href="/index.html">
+                            <img src="/assets/img/logo.svg" alt="" />
+                            <span>Code<span class="lens">Lens</span></span>
+                        </a>
+                        <p class="mt-3 mb-0 cl-muted">
+                            Find bugs, edit code and convert formats, free and
+                            right in your browser.
+                        </p>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h6>Explore</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><a href="/pages/editor.html">Editor</a></li>
+                            <li><a href="/pages/history.html">History</a></li>
+                            <li><a href="/pages/rules.html">Rules</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <h6>Project</h6>
+                        <ul class="list-unstyled mb-0">
+                            <li>
+                                <a href="/pages/help.html"
+                                    >Help &amp; Feedback</a
+                                >
+                            </li>
+                            <li class="cl-muted">
+                                Web Techniques · 2417MJCT101
+                            </li>
+                            <li class="cl-muted">F.Y.M.Sc. (IT)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-note text-center">
+                    © 2026 CodeLens · Runs 100% in your browser · No data leaves
+                    your device
+                </div>
+            </div>
+        </footer>
+
+        <!-- ============ SCRIPTS ============ -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/assets/js/jquery-4.0.0.min.js"></script>
+        <script src="/assets/js/storage.js"></script>
+        <script src="/assets/js/ui.js"></script>
+    </body>
+</html>

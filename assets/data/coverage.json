@@ -1,0 +1,49 @@
+{
+  "units": [
+    {
+      "unit": 1,
+      "title": "HTML5, CSS and Bootstrap",
+      "uses": [
+        { "page": "Home", "href": "/index.html", "what": "semantic sections, Bootstrap grid, glass and paper theme" },
+        { "page": "Help", "href": "/pages/help.html", "what": "form controls: datalist, range and output, fieldset, file input" },
+        { "page": "Rules", "href": "/pages/rules.html", "what": "table with caption, colgroup, rowspan and a side menu" }
+      ]
+    },
+    {
+      "unit": 2,
+      "title": "JavaScript",
+      "uses": [
+        { "page": "Editor", "href": "/pages/editor.html", "what": "the Bug Finder rule engine and regular expressions" },
+        { "page": "Help", "href": "/pages/help.html", "what": "e-mail pattern, ES6 class, async and await" },
+        { "page": "Rules", "href": "/pages/rules.html", "what": "filters with Set, destructuring and template literals" }
+      ]
+    },
+    {
+      "unit": 3,
+      "title": "DOM and events",
+      "uses": [
+        { "page": "Editor", "href": "/pages/editor.html", "what": "building results, FileReader, keyboard events" },
+        { "page": "History", "href": "/pages/history.html", "what": "event delegation on cards, rename, undo" },
+        { "page": "Help", "href": "/pages/help.html", "what": "form validation with ValidityState" }
+      ]
+    },
+    {
+      "unit": 4,
+      "title": "jQuery",
+      "uses": [
+        { "page": "All pages", "href": "/index.html", "what": "theme toggle and toast messages" },
+        { "page": "Editor", "href": "/pages/editor.html", "what": "tabs, score animation, effects" },
+        { "page": "Help", "href": "/pages/help.html", "what": "FAQ open all and close all" }
+      ]
+    },
+    {
+      "unit": 5,
+      "title": "JSON",
+      "uses": [
+        { "page": "Rules", "href": "/pages/rules.html", "what": "rules.json loaded with fetch, and the JSON try box" },
+        { "page": "History", "href": "/pages/history.html", "what": "export and import of saved sessions" },
+        { "page": "Help", "href": "/pages/help.html", "what": "feedback notes kept in localStorage" }
+      ]
+    }
+  ]
+}

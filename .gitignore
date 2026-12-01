@@ -1,0 +1,10 @@
+.qodo/
+.vscode/
+.idea/
+node_modules/
+.vercel/
+.env
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-label="Bug finder showing three results next to marked code">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F0C29"/>
+      <stop offset="1" stop-color="#302B63"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="500" fill="url(#bg)"/>
+  <circle cx="160" cy="80" r="170" fill="#8B5CF6" opacity=".25"/>
+  <circle cx="1080" cy="430" r="190" fill="#F472B6" opacity=".18"/>
+
+  <!-- result cards -->
+  <g font-family="Inter, Arial, sans-serif" font-size="24" fill="#EDEBFF">
+    <rect x="70" y="50" width="440" height="84" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18"/>
+    <circle cx="112" cy="92" r="13" fill="#FF6B35"/>
+    <text x="146" y="100">Line 2 · use === not ==</text>
+
+    <rect x="70" y="154" width="440" height="84" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18"/>
+    <circle cx="112" cy="196" r="13" fill="#FFE66D"/>
+    <text x="146" y="204">Line 3 · prefer let over var</text>
+
+    <rect x="70" y="258" width="440" height="84" rx="16" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".18"/>
+    <circle cx="112" cy="300" r="13" fill="#3DDC97"/>
+    <text x="146" y="308">Line 5 · looks good</text>
+  </g>
+
+  <!-- paper -->
+  <rect x="560" y="40" width="580" height="310" rx="18" fill="#FAF7F2"/>
+  <g stroke="#8B5CF6" stroke-opacity=".16">
+    <line x1="560" y1="118" x2="1140" y2="118"/><line x1="560" y1="158" x2="1140" y2="158"/>
+    <line x1="560" y1="198" x2="1140" y2="198"/><line x1="560" y1="238" x2="1140" y2="238"/>
+    <line x1="560" y1="278" x2="1140" y2="278"/><line x1="560" y1="318" x2="1140" y2="318"/>
+  </g>
+  <line x1="620" y1="40" x2="620" y2="350" stroke="#FF6B35" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="671" y="172" width="47" height="26" rx="4" fill="#FFE66D"/>
+  <rect x="634" y="250" width="300" height="26" rx="4" fill="#3DDC97" opacity=".55"/>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="26" fill="#1A1A1A">
+    <text x="640" y="110" fill="#6B7280" font-style="italic">// score checker</text>
+    <text x="640" y="150">if (score == 5) {</text>
+    <text x="640" y="190">  var grade = <tspan fill="#B45309">"A"</tspan>;</text>
+    <text x="640" y="230">}</text>
+    <text x="640" y="270">console.log(grade);</text>
+  </g>
+  <path d="M796 160 q4 -5 7.8 0 t7.8 0 t7.8 0 t7.8 0" fill="none" stroke="#FF6B35" stroke-width="3" stroke-linecap="round"/>
+  <text x="935" y="146" font-family="Georgia, serif" font-style="italic" font-size="26" fill="#FF6B35" transform="rotate(-3 935 146)">✎ use ===</text>
+</svg>
